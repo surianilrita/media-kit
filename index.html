@@ -386,7 +386,7 @@ $("#chips").innerHTML = [{ id: "todos", nome: "Tudo" }, ...AREAS].map(a =>
 // ordem: com capa, depois só com foto de perfil, depois sem imagem
 const peso = x => x.capa ? 2 : FOTOS[perfil(x.link)] ? 1 : 0;
 // vídeos: clicar na bolinha abre o post do Instagram ali mesmo
-const AREAS_VIDEO = ["video", "campanha"];
+const AREAS_VIDEO = ["video", "campanha", "publi"];
 const codigoPost = link => { const m = (link || "").match(/instagram\.com\/(?:p|reel)\/([A-Za-z0-9_-]+)/); return m ? m[1] : null; };
 const ehVideo = x => AREAS_VIDEO.includes(x.area) ? codigoPost(x.link) : null;
 function render() {
