@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Protótipo · Abertura com vídeo · Rita Suriani</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Protótipo separado do site: abertura em que o vídeo ocupa metade da tela e troca conforme o texto rola.
+   Para trocar um vídeo, mude o data-video do passo (.step) correspondente. */
+:root {
+  --bg: #f6e4dc; --surface: #fdf3ee; --fg: #4a1424; --muted: #8a4f5c; --line: #e9c9bf;
+  --accent: #b8321f; --hl: #f2b134; --pop: #1f3fe0; --pop-ink: #fdf3ee;
+  --hero-bg: #4a1424; --hero-fg: #fbe9df;
+  --display: "DM Serif Display", Georgia, serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, Menlo, monospace;
+  --top: 52px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #220a12; --surface: #31121c; --fg: #fbe6dc; --muted: #d6a3a8; --line: #4d2230;
+    --accent: #ff7a5c; --hl: #f5bd4c; --pop: #5f7dff; --pop-ink: #12081a; --hero-bg: #3a0f1d; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+a { color: inherit; }
+
+.proto { position: fixed; right: 14px; top: 64px; z-index: 20; font: 12px var(--mono); background: var(--pop); color: var(--pop-ink); padding: 6px 14px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
+
+header.top { position: sticky; top: 0; z-index: 10; height: var(--top); display: flex; align-items: center; justify-content: space-between; padding-inline: 20px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.logo { font-family: var(--display); font-size: 22px; text-decoration: none; }
+.logo i { color: var(--accent); }
+header.top nav { display: flex; gap: 18px; font-size: 14px; font-weight: 500; }
+header.top nav a { text-decoration: none; color: var(--muted); }
+
+/* a abertura dividida */
+.split { display: grid; grid-template-columns: 1fr 1fr; }
+.stage { position: sticky; top: var(--top); height: calc(100vh - var(--top)); height: calc(100svh - var(--top)); overflow: hidden; background: var(--hero-bg); }
+.stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
+.stage video.on { opacity: 1; }
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(0 0 0 / .45), transparent 35%); }
+.caption { position: absolute; left: 20px; right: 20px; bottom: 18px; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: 12px; color: #fff; font: 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.dots { display: flex; gap: 6px; }
+.dots span { width: 8px; height: 8px; border-radius: 50%; background: rgb(255 255 255 / .4); transition: background .3s, transform .3s; }
+.dots span.on { background: var(--hl); transform: scale(1.3); }
+
+.steps { padding-inline: clamp(24px, 5vw, 72px); }
+.step { min-height: calc(100vh - var(--top)); min-height: calc(100svh - var(--top)); display: flex; flex-direction: column; justify-content: center; gap: 14px; padding-block: 48px; max-width: 560px; opacity: .35; transition: opacity .5s; }
+.step.on { opacity: 1; }
+.eyebrow { font: 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--pop); }
+h1, h2 { font-family: var(--display); font-weight: 400; line-height: 1.02; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(42px, 5.6vw, 76px); }
+h2 { font-size: clamp(34px, 4vw, 52px); }
+h1 em, h2 em { color: var(--accent); }
+.step p { margin: 0; font-size: 18px; color: var(--muted); max-width: 52ch; }
+.step p b { color: var(--fg); }
+.what { display: flex; flex-wrap: wrap; gap: 6px; }
+.what span { font-size: 13px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 12px; }
+.go { font-weight: 600; color: var(--pop); text-decoration: none; }
+.go:hover { text-decoration: underline; }
+.hint { font: 12px var(--mono); color: var(--muted); }
+.btn { align-self: start; font: 600 15px var(--body); text-decoration: none; background: var(--pop); color: var(--pop-ink); border-radius: 999px; padding: 12px 22px; }
+
+.after { padding: 80px 20px 120px; text-align: center; border-top: 1px solid var(--line); color: var(--muted); }
+.after h2 { color: var(--fg); margin-bottom: 10px; }
+
+/* celular: vídeo fixo no topo, texto passa embaixo */
+@media (max-width: 760px) {
+  .proto { top: auto; bottom: 14px; right: 50%; transform: translateX(50%); }
+  header.top nav { display: none; }
+  .split { display: block; }
+  .stage { height: 46vh; height: 46svh; z-index: 5; }
+  .steps { padding-inline: 20px; }
+  .step { min-height: 62vh; min-height: 62svh; justify-content: flex-start; padding-block: 32px 40px; opacity: .3; }
+  .step p { font-size: 16px; }
+  h1 { font-size: 40px; }
+  h2 { font-size: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="proto">Protótipo · vídeos provisórios feitos das capas</div>
+
+<header class="top">
+  <a class="logo" href="#">Rita <i>Suriani</i></a>
+  <nav><a href="#">Trabalhos</a><a href="#">Números</a><a href="#">Contato</a></nav>
+</header>
+
+<main class="split">
+  <div class="stage" id="stage" aria-hidden="true">
+    <div class="caption"><span id="cap"></span><div class="dots" id="dots"></div></div>
+  </div>
+
+  <div class="steps">
+    <section class="step" data-video="videos/provisorio-rita.mp4" data-poster="img/rita.jpg" data-cap="Rita em ação">
+      <div class="eyebrow">Comunicação e redes · Juiz de Fora, MG</div>
+      <h1>Prazer, <em>Rita.</em></h1>
+      <p>Cuido das redes sociais de produtos e eventos que você com certeza gostaria de conhecer. Faço vídeos para bares e restaurantes, acompanho eventos em tempo real e fotografo tudo isso.</p>
+      <p>Parece muita coisa, mas é uma só: <b>fazer as pessoas quererem o que você oferece.</b></p>
+      <span class="hint">Role para ver alguns trabalhos ↓</span>
+    </section>
+
+    <section class="step" data-video="videos/provisorio-wuff-bier.mp4" data-poster="capas/wuff-bier.jpg" data-cap="Wuff Bier · 2026">
+      <div class="eyebrow">Social media e publi</div>
+      <h2>Wuff <em>Bier</em></h2>
+      <p>Gestão do Instagram da cervejaria: planejamento, criação de conteúdo e publicação. E, nas horas em que a vida pessoal e o trabalho se misturam, garota-propaganda.</p>
+      <div class="what"><span>Planejamento</span><span>Conteúdo</span><span>Publi</span></div>
+      <a class="go" href="https://www.instagram.com/wuffbier/" target="_blank" rel="noopener">Ver perfil →</a>
+    </section>
+
+    <section class="step" data-video="videos/provisorio-beer-do-bem.mp4" data-poster="capas/beer-do-bem.jpg" data-cap="Unicerva · Beer do Bem">
+      <div class="eyebrow">Vídeo mobile</div>
+      <h2>Unicerva no <em>Beer do Bem</em></h2>
+      <p>Do roteiro à publicação: elaboração do conteúdo, captação, edição e post no perfil.</p>
+      <div class="what"><span>Roteiro</span><span>Captação</span><span>Edição</span></div>
+      <a class="go" href="https://www.instagram.com/p/Db-_VfUvid0/" target="_blank" rel="noopener">Ver no Instagram →</a>
+    </section>
+
+    <section class="step" data-video="videos/provisorio-real-time.mp4" data-poster="capas/real-time.jpg" data-cap="Festa da Cerveja JF · ao vivo">
+      <div class="eyebrow">Cobertura em tempo real</div>
+      <h2>Festa da Cerveja, <em>enquanto acontece</em></h2>
+      <p>Captação, edição e stories saindo na hora, com o vídeo publicado no Instagram antes de a festa acabar.</p>
+      <div class="what"><span>Stories</span><span>Reels</span><span>Tempo real</span></div>
+      <a class="go" href="https://www.instagram.com/p/Dcm76-IMziP/" target="_blank" rel="noopener">Ver no Instagram →</a>
+    </section>
+
+    <section class="step" data-video="videos/provisorio-vereadora.mp4" data-poster="capas/vereadora.jpg" data-cap="Mandato na rua">
+      <div class="eyebrow">E o resto?</div>
+      <h2>Tem <em>muito mais</em> lá embaixo.</h2>
+      <p>Campanhas políticas, fotografia, publis e os números dos perfis que eu cuido hoje.</p>
+      <a class="btn" href="#depois">Ver todos os trabalhos</a>
+    </section>
+  </div>
+</main>
+
+<div class="after" id="depois">
+  <h2>Daqui para baixo segue o site atual</h2>
+  <p>Trabalhos, Números, Serviços, Sobre e Contato continuam como estão.</p>
+</div>
+
+<script>
+const steps = [...document.querySelectorAll(".step")];
+const stage = document.getElementById("stage");
+const dots = document.getElementById("dots");
+const cap = document.getElementById("cap");
+const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// um vídeo por passo, empilhados; só o ativo aparece e toca
+const videos = steps.map(s => {
+  const v = document.createElement("video");
+  v.muted = true; v.loop = true; v.playsInline = true;
+  v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+  v.preload = "metadata";
+  v.poster = s.dataset.poster;
+  v.src = s.dataset.video;
+  stage.prepend(v);
+  dots.insertAdjacentHTML("beforeend", "<span></span>");
+  return v;
+});
+const dotEls = [...dots.children];
+
+let atual = -1;
+function ativar(i) {
+  if (i === atual) return;
+  atual = i;
+  steps.forEach((s, j) => s.classList.toggle("on", j === i));
+  dotEls.forEach((d, j) => d.classList.toggle("on", j === i));
+  videos.forEach((v, j) => {
+    v.classList.toggle("on", j === i);
+    if (j === i && !calmo) { v.currentTime = 0; v.play().catch(() => {}); }
+    else v.pause();
+  });
+  cap.textContent = steps[i].dataset.cap;
+  // pré-carrega o próximo para a troca não piscar
+  if (videos[i + 1]) videos[i + 1].preload = "auto";
+}
+
+// o passo ativo é o que cruza uma linha no meio da área de texto
+const io = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) ativar(steps.indexOf(e.target)); });
+}, { rootMargin: "-55% 0px -40% 0px" });
+steps.forEach(s => io.observe(s));
+ativar(0);
+
+// economiza bateria: pausa quando a abertura sai da tela
+new IntersectionObserver(([e]) => {
+  const v = videos[atual]; if (!v || calmo) return;
+  e.isIntersecting ? v.play().catch(() => {}) : v.pause();
+}).observe(stage);
+</script>
+</body>
+</html>
