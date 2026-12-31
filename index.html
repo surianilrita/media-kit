@@ -186,6 +186,16 @@ section:nth-of-type(even) h2 .star { background: var(--accent); }
 section { border-top: 0; }
 .portrait.photo { overflow: hidden; box-shadow: 0 0 0 8px var(--hero-hl), 14px 14px 0 8px var(--pop); }
 .portrait.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+/* vídeo que abre no site */
+.thumb.play { border: 0; cursor: pointer; font: inherit; appearance: none; -webkit-appearance: none; }
+.playicon { position: absolute; left: 58%; top: 58%; width: 54px; height: 54px; border-radius: 50%; background: var(--pop); box-shadow: 0 0 0 5px var(--surface); transition: transform .15s; }
+.playicon::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 20px; transform: translateX(2px); background: var(--pop-ink, #fff); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.thumb.play:hover .playicon, .thumb.play:focus-visible .playicon { transform: scale(1.12); }
+#player { width: min(440px, 94vw); padding: 14px; border: 0; border-radius: 28px; background: var(--surface); color: var(--fg); }
+#player::backdrop { background: rgb(20 6 10 / .75); }
+#player iframe { display: block; width: 100%; height: min(78vh, 700px); border: 0; border-radius: 18px; background: var(--bg); }
+#player .go { display: inline-block; margin-top: 10px; }
+#player .fechar { position: absolute; top: 6px; right: 10px; z-index: 1; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--pop); color: var(--pop-ink, #fff); font-size: 26px; line-height: 1; cursor: pointer; }
 /* formas orgânicas */
 :root { --blob-a: 42px 72px 36px 80px / 60px 38px 70px 44px; --blob-b: 70px 34px 76px 40px / 44px 66px 38px 72px; --blob-c: 36px 58px 64px 30px / 64px 36px 52px 58px; }
 .hero { border-radius: 48px 110px 56px 130px / 90px 52px 120px 60px; }
@@ -321,6 +331,11 @@ section { border-top: 0; }
   <footer>© 2026 Rita Suriani</footer>
 </main>
 
+<dialog id="player" aria-label="Vídeo">
+  <button type="button" class="fechar" aria-label="Fechar">×</button>
+  <iframe title="Vídeo do Instagram" src="about:blank" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+  <a class="go" href="#" target="_blank" rel="noopener">Ver no Instagram →</a>
+</dialog>
 <script>
 const AREAS = [
   { id: "redes", nome: "Social media", desc: "Cervejarias artesanais, eventos cervejeiros e quem acredita num mundo mais justo" },
@@ -370,6 +385,10 @@ $("#chips").innerHTML = [{ id: "todos", nome: "Tudo" }, ...AREAS].map(a =>
 
 // ordem: com capa, depois só com foto de perfil, depois sem imagem
 const peso = x => x.capa ? 2 : FOTOS[perfil(x.link)] ? 1 : 0;
+// vídeos: clicar na bolinha abre o post do Instagram ali mesmo
+const AREAS_VIDEO = ["video", "campanha"];
+const codigoPost = link => { const m = (link || "").match(/instagram\.com\/(?:p|reel)\/([A-Za-z0-9_-]+)/); return m ? m[1] : null; };
+const ehVideo = x => AREAS_VIDEO.includes(x.area) ? codigoPost(x.link) : null;
 function render() {
   const q = $("#q").value.trim().toLowerCase();
   const lista = TRABALHOS.filter(x =>
@@ -379,7 +398,7 @@ function render() {
   $("#count").textContent = `${lista.length} de ${TRABALHOS.length}`;
   $("#grid").innerHTML = lista.length ? lista.map(x => `
     <article class="card">
-      ${(() => { const src = x.capa || (perfil(x.link) ? foto(perfil(x.link)) : ""); return `<div class="thumb">${src ? `<img class="pfp" src="${src}" alt="${x.capa ? "Capa: " + x.t : ""}" loading="lazy" style="object-position: ${x.capaPos || '50% 50%'}" onerror="this.parentNode.textContent = '${nomeArea(x.area)}'">` : nomeArea(x.area)}</div>`; })()}
+      ${(() => { const src = x.capa || (perfil(x.link) ? foto(perfil(x.link)) : ""); const img = src ? `<img class="pfp" src="${src}" alt="${x.capa ? "Capa: " + x.t : ""}" loading="lazy" style="object-position: ${x.capaPos || '50% 50%'}" onerror="this.parentNode.textContent = '${nomeArea(x.area)}'">` : nomeArea(x.area); const v = ehVideo(x); return v ? `<button type="button" class="thumb play" data-video="${v}" data-link="${x.link}" aria-label="Assistir: ${x.t}">${img}<span class="playicon" aria-hidden="true"></span></button>` : `<div class="thumb">${img}</div>`; })()}
       <div class="body">
         <div class="meta"><span class="cat">${x.cat || nomeArea(x.area)}</span><span>${x.ano}</span></div>
         <h3>${x.t}</h3>
@@ -398,6 +417,15 @@ $("#doors").addEventListener("click", e => {
   $("#trabalhos").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 $("#q").addEventListener("input", render);
+const player = $("#player");
+$("#grid").addEventListener("click", e => {
+  const b = e.target.closest(".play"); if (!b) return;
+  $("#player iframe").src = `https://www.instagram.com/p/${b.dataset.video}/embed/`;
+  $("#player .go").href = b.dataset.link;
+  player.showModal();
+});
+player.addEventListener("close", () => { $("#player iframe").src = "about:blank"; });
+player.addEventListener("click", e => { if (e.target === player || e.target.closest(".fechar")) player.close(); });
 $("#copy").addEventListener("click", async () => {
   const b = $("#copy");
   try { await navigator.clipboard.writeText($("#email").textContent); b.textContent = "Copiado"; }
